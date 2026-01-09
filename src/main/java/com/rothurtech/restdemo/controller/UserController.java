@@ -2,9 +2,13 @@ package com.rothurtech.restdemo.controller;
 
 import com.rothurtech.restdemo.entity.User;
 import com.rothurtech.restdemo.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collections;
 import java.util.List;
 
 @RestController
@@ -18,33 +22,36 @@ public class UserController {
     }
 
     @GetMapping("/test")
-    public String test(){
-        return "this is a test";
+    public ResponseEntity<String> test(){
+        return ResponseEntity.ok("this is a test");
     }
 
     @PostMapping
-    public User create(@RequestBody User newU){
-        return userService.createUser(newU);
+    public ResponseEntity<User> create(@Valid @RequestBody User newU){
+        User created = userService.createUser(newU);
+        return new ResponseEntity<>(created, HttpStatus.CREATED);
     }
 
     @GetMapping("/{id}")
-    public User getUserByID(@PathVariable Long id){
-        return userService.getById(id);
+    public ResponseEntity<User> getUserByID(@PathVariable Long id){
+        return ResponseEntity.ok(userService.getById(id));
     }
 
     @GetMapping
-    public List<User> getAllUsers(){
-        return userService.getAllUsers();
+    public ResponseEntity<List<User>> getAllUsers(@RequestParam(required = false) String sort){
+        return ResponseEntity.ok(userService.getAllUsers(sort));
+
     }
 
     @PutMapping("/{id}")
-    public User update(@PathVariable Long id, @RequestBody User newU){
-        return userService.updateUser(id, newU);
+    public ResponseEntity<User> update(@PathVariable Long id, @Valid @RequestBody User newU){
+        return ResponseEntity.ok(userService.updateUser(id, newU));
     }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public ResponseEntity<String> delete(@PathVariable Long id){
         userService.deleteUserById(id);
+        return ResponseEntity.ok("User: " + id + " is deleted successfully");
     }
 
 }
